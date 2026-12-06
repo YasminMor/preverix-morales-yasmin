@@ -1,0 +1,16 @@
+# Secretos: nunca se suben
+.env
+*.env
+.env.*
+config/config.local.php
+
+# Python (servidor MCP)
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
