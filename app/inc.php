@@ -131,6 +131,7 @@ function page_header(string $titulo, string $activo = ''): void
     $menu = [
         'p1' => ['index.php', 'P1 · Ficha de expediente'],
         'p2' => ['directorio.php', 'P2 · Directorio'],
+        'p3' => ['detalle.php', 'P3 · Detalle con evidencia'],
         'p4' => ['afirmacion.php', 'P4 · Registrar afirmación'],
     ];
     echo '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">';

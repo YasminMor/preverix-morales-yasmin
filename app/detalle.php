@@ -8,9 +8,23 @@ $pdo = db();
 $tipo = consulta('tipo');
 $id = (int)consulta('id');
 if (!in_array($tipo, ['cargo', 'persona', 'organizacion'], true) || $id < 1) {
-    http_response_code(400);
-    page_header('Detalle', '');
-    echo '<div class="error">Indique un cargo o una persona desde el <a href="directorio.php">directorio</a>.</div>';
+    // Sin registro elegido: se muestra una lista para entrar al detalle.
+    page_header('Detalle con evidencia', 'p3');
+    echo '<h1>P3 · Detalle con evidencia</h1>';
+    echo '<p>Elija un cargo o una persona para ver sus afirmaciones con fuente, fechas e historial de versiones.</p>';
+    echo '<h2>Organización</h2><ul>';
+    foreach ($pdo->query('SELECT id, razon_social FROM organizacion ORDER BY id')->fetchAll() as $r) {
+        echo '<li><a href="detalle.php?tipo=organizacion&amp;id=' . (int)$r['id'] . '">' . h($r['razon_social']) . '</a></li>';
+    }
+    echo '</ul><h2>Cargos</h2><ul>';
+    foreach ($pdo->query('SELECT id, identificador_demo, titulo_original FROM cargo ORDER BY id')->fetchAll() as $r) {
+        echo '<li><a href="detalle.php?tipo=cargo&amp;id=' . (int)$r['id'] . '">' . h($r['titulo_original']) . '</a> ' . badge_simulado($r['identificador_demo']) . '</li>';
+    }
+    echo '</ul><h2>Personas</h2><ul>';
+    foreach ($pdo->query('SELECT id, identificador_demo, nombre FROM persona ORDER BY id')->fetchAll() as $r) {
+        echo '<li><a href="detalle.php?tipo=persona&amp;id=' . (int)$r['id'] . '">' . h($r['nombre']) . '</a> ' . badge_simulado($r['identificador_demo']) . '</li>';
+    }
+    echo '</ul>';
     page_footer();
     exit;
 }
@@ -41,7 +55,7 @@ foreach ($st->fetchAll() as $a) {
     $porAtributo[$a['atributo']][] = $a;
 }
 
-page_header('Detalle con evidencia', 'p2');
+page_header('Detalle con evidencia', 'p3');
 echo '<p><a href="directorio.php">&larr; Volver al directorio</a></p>';
 if (isset($_GET['ok'])) {
     echo '<div class="exito">Afirmación guardada correctamente.</div>';
