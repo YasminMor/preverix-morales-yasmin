@@ -19,14 +19,14 @@ Autora: Morales Huaccachi Yasmin Graciela (trabajo individual).
 
 | Invariante | Requisito que lo cubre | Elemento de design.md que lo hace cumplir |
 | --- | --- | --- |
-| INV-1 | R-12, R-16 | `afirmacion.fuente_id NOT NULL`, trigger `trg_afirmacion_requiere_fuente`, `Reglas::exigirFuente()` |
+| INV-1 | R-12, R-16 | `afirmacion.fuente_id NOT NULL`, trigger `trg_afirmacion_requiere_fuente` y validación de P4 |
 | INV-2 | R-01 | Campos `cargo.titulo_original`, `idioma_titulo`, `traduccion_titulo` |
 | INV-3 | R-11 | Tablas `cargo`, `persona`, `vinculo`; `vinculo.cargo_id` opcional |
 | INV-4 | R-06 | `fuente.fecha_consulta NOT NULL`, `fuente.fecha_dato NULL` |
-| INV-5 | R-04, R-15 | `afirmacion.estado_evidencia_id`, `afirmacion.vigencia_id` y etiqueta de estado de la interfaz |
-| INV-6 | R-13 | `afirmacion.version`, `es_historico`, `reemplaza_afirmacion_id`, trigger `trg_afirmacion_no_editar_historico` |
+| INV-5 | R-04, R-15 | `afirmacion.estado_evidencia` y `afirmacion.vigencia` como `ENUM`, y etiqueta de estado de la interfaz |
+| INV-6 | R-13 | `afirmacion.version`, `es_historico`, `reemplaza_afirmacion_id`, triggers `trg_afirmacion_no_editar` y `trg_afirmacion_no_borrar` |
 | INV-7 | R-03, R-20 | Contratos 5.3 (campo `datos` y validación de esquema) y MCP sin herramientas de escritura |
-| INV-8 | R-07 | `CHECK` de `persona.identificador_demo`; sin columnas de correo ni teléfono |
+| INV-8 | R-07 | `CHECK` de `identificador_demo` en `persona`, `cargo` y `fuente`; sin columnas de correo ni teléfono |
 
 ## C. Cinco correcciones a Kiro
 

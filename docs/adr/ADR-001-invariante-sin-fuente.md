@@ -6,7 +6,7 @@ INV-1 es la regla central de PREVERIX: un dato sin fuente no puede parecer evide
 ## Decisión
 Se hace cumplir en **ambas capas**:
 - **Base de datos:** `afirmacion.fuente_id` es `NOT NULL` con clave foránea a `fuente`, y el trigger `trg_afirmacion_requiere_fuente` rechaza inserciones sin fuente válida o sin `fecha_consulta`.
-- **Aplicación:** `Reglas::exigirFuente()` valida antes de guardar y devuelve un mensaje claro; el extractor descarta afirmaciones cuyo texto literal no esté en la fuente (R-12, R-16).
+- **Aplicación:** el formulario P4 valida antes de guardar y devuelve un mensaje claro; el extractor (Día 4) descartará afirmaciones cuyo texto literal no esté en la fuente (R-12, R-16).
 
 ## Alternativas descartadas
 - **Solo en la aplicación:** cualquier carga directa a MySQL evitaría la regla.
@@ -14,5 +14,5 @@ Se hace cumplir en **ambas capas**:
 
 ## Consecuencias
 - Hay dos lugares que mantener alineados; las pruebas T-27 comprueban ambos.
-- El motor de XAMPP (MariaDB) aplica `CHECK` y triggers, pero la versión debe verificarse en el Día 3.
+- El motor de XAMPP (MariaDB o MySQL 8) debe aplicar `CHECK` y triggers; se comprueba con la prueba V1 del Día 3 (INSERT directo sin fuente).
 - Ninguna carga, ni siquiera de datos de prueba, puede crear afirmaciones huérfanas.

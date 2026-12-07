@@ -5,17 +5,20 @@
 preverix-morales-yasmin/
 ├─ README.md
 ├─ .gitignore
-├─ .kiro/steering/        # contexto permanente para Kiro
+├─ .kiro/steering/             # contexto permanente
 ├─ .kiro/specs/preverix-pmv/   # requirements, design, tasks
-├─ docs/                  # D0, validación y ADR
-├─ app/                   # aplicación PHP (se crea en el Día 3)
-│  ├─ public/             # páginas accesibles: index.php, expediente.php, evidencias.php...
-│  ├─ src/                # lógica: Db.php, Reglas.php, Extractor.php, Auditor.php
-│  ├─ assets/             # css/ y js/ sin frameworks
-│  └─ config/             # config.example.php (la real va en .env)
-├─ db/                    # esquema.sql, catalogos.sql, datos_demo.sql
-├─ mcp/                   # servidor MCP en Python, solo lectura
-└─ n8n/                   # flujo exportado en JSON
+├─ docs/                       # D0, validacion, bitacora-dia3 y ADR
+├─ database/                   # schema.sql y seed.sql
+├─ app/                        # aplicación PHP sin frameworks
+│  ├─ config.example.php       # plantilla sin credenciales (config.php real, ignorado)
+│  ├─ inc.php                  # conexión PDO, constantes y ayudas de pantalla
+│  ├─ index.php                # P1 · Ficha de expediente
+│  ├─ directorio.php           # P2 · Directorio
+│  ├─ detalle.php              # P3 · Detalle con evidencia
+│  ├─ afirmacion.php           # P4 · Registrar o corregir afirmación
+│  └─ assets/style.css
+├─ mcp/                        # servidor MCP en Python, solo lectura (Día 6)
+└─ n8n/                        # flujo exportado en JSON (Día 6)
 ```
 
 ## Convenciones de nombres
