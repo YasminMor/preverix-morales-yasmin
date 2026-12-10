@@ -6,9 +6,12 @@ con = conectar()
 try:
     with con.cursor() as cur:
         cur.execute("INSERT INTO organizacion (razon_social) VALUES ('prueba que debe fallar')")
-    con.commit()
-    print("PROBLEMA: el INSERT funciono; el usuario tiene permisos de escritura")
 except pymysql.err.OperationalError as e:
-    print("OK, INSERT rechazado:", e)
+    if e.args[0] != 1142:
+        raise
+    print("OK, INSERT rechazado (error 1142)")
+else:
+    con.rollback()
+    print("PROBLEMA: el INSERT fue aceptado; se revirtio sin confirmar")
 finally:
     con.close()

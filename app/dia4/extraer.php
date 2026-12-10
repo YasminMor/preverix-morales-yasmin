@@ -7,15 +7,33 @@ require_once __DIR__ . '/Procesador.php';
 function h($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
 
 $pdo = pdo();
-$fuentes = $pdo->query('SELECT id, identificador_demo, titulo, tipo_fuente, fecha_dato FROM fuente ORDER BY id')->fetchAll();
-$resultado = null; $error = null; $llamadas = 0;
+$resultado = null; $error = null; $llamadas = 0; $fuente = null;
+$esPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+$seleccion = (int) ($_POST['fuente_id'] ?? 0);
+$marcarNueva = $esPost ? !empty($_POST['nueva']) : true;                 // marcada por defecto
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($esPost) {
     try {
         $texto = (string) ($_POST['texto'] ?? '');
         $proc = new Procesador($pdo);
-        $fuente = $proc->fuente((int) ($_POST['fuente_id'] ?? 0));       // la fuente se registra ANTES de pegar el texto
+        $orig = $proc->fuente($seleccion);                                // la fuente se registra ANTES de pegar el texto
         if (Verificador::normalizar($texto) === '') { throw new RuntimeException('Pega el texto de la fuente'); }
+
+        if ($marcarNueva) {                                               // copia limpia para grabar o repetir una prueba
+            $ins = $pdo->prepare(
+                'INSERT INTO fuente (identificador_demo, tipo_fuente, titulo, enlace_o_documento, emisor_original, fecha_dato, fecha_consulta)
+                 VALUES (?,?,?,?,?,?,CURDATE())'
+            );
+            $ins->execute([
+                $orig['identificador_demo'] . '-' . date('His'), $orig['tipo_fuente'],
+                $orig['titulo'] . ' (copia)', $orig['enlace_o_documento'], $orig['emisor_original'], $orig['fecha_dato'],
+            ]);
+            $fuente = $proc->fuente((int) $pdo->lastInsertId());
+        } else {
+            $fuente = $orig;
+        }
+        $seleccion = (int) $fuente['id'];                                 // deja elegida la fuente usada (sirve para repetir)
+
         $ext = new Extractor();
         $respuesta = $ext->extraer($texto, 'es');                         // IA propone
         $llamadas = $ext->llamadas;
@@ -24,6 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $e->getMessage();
     }
 }
+
+// La lista se lee DESPUES de procesar, para que aparezca la copia recien creada.
+$fuentes = $pdo->query('SELECT id, identificador_demo, titulo, tipo_fuente, fecha_dato FROM fuente ORDER BY id')->fetchAll();
 ?><!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Extraer afirmaciones · PREVERIX</title>
 <style>
@@ -38,11 +59,12 @@ th,td{border:1px solid #ccc;padding:.4rem;text-align:left;vertical-align:top;fon
   <label>Fuente (ya registrada):
     <select name="fuente_id" required>
       <?php foreach ($fuentes as $f): ?>
-        <option value="<?= (int) $f['id'] ?>" <?= ((int) ($_POST['fuente_id'] ?? 0) === (int) $f['id']) ? 'selected' : '' ?>>
+        <option value="<?= (int) $f['id'] ?>" <?= ($seleccion === (int) $f['id']) ? 'selected' : '' ?>>
           <?= h($f['identificador_demo'] ?: '#' . $f['id']) ?> · <?= h($f['tipo_fuente']) ?> · <?= h($f['fecha_dato'] ?: 'sin fecha del dato') ?>
         </option>
       <?php endforeach; ?>
     </select></label>
+  <p><label><input type="checkbox" name="nueva" value="1" <?= $marcarNueva ? 'checked' : '' ?>> Registrar como fuente nueva (desmárcala para repetir el texto con la misma fuente)</label></p>
   <p><label>Texto de la fuente (pégalo tal cual):<br><textarea name="texto" required><?= h($_POST['texto'] ?? '') ?></textarea></label></p>
   <button type="submit">Extraer</button>
 </form>
@@ -50,6 +72,7 @@ th,td{border:1px solid #ccc;padding:.4rem;text-align:left;vertical-align:top;fon
 <?php if ($error): ?><p class="no" style="padding:.6rem"><strong>Error:</strong> <?= h($error) ?></p><?php endif; ?>
 
 <?php if ($resultado): ?>
+  <p>Fuente usada en esta ejecución: <strong><?= h($fuente['identificador_demo']) ?></strong> (id <?= (int) $fuente['id'] ?>)</p>
   <p>Llamadas a la IA en esta ejecución: <strong><?= (int) $llamadas ?></strong> ·
      propuestas: <strong><?= count($resultado['aceptadas']) + count($resultado['descartadas']) ?></strong> ·
      aceptadas: <strong><?= count($resultado['aceptadas']) ?></strong> ·

@@ -2,7 +2,7 @@
   "servers": {
     "preverix": {
       "type": "stdio",
-      "command": "python",
+      "command": "py",
       "args": ["${workspaceFolder}/mcp/servidor.py"]
     }
   }

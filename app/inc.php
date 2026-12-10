@@ -129,10 +129,13 @@ function redirigir(string $url): void
 function page_header(string $titulo, string $activo = ''): void
 {
     $menu = [
-        'p1' => ['index.php', 'P1 · Ficha de expediente'],
-        'p2' => ['directorio.php', 'P2 · Directorio'],
-        'p3' => ['detalle.php', 'P3 · Detalle con evidencia'],
-        'p4' => ['afirmacion.php', 'P4 · Registrar afirmación'],
+        'p1'     => ['index.php', 'P1 · Ficha'],
+        'p2'     => ['directorio.php', 'P2 · Directorio'],
+        'p3'     => ['detalle.php', 'P3 · Detalle'],
+        'p4'     => ['afirmacion.php', 'P4 · Afirmación'],
+        'mapa'   => ['mapa.php', 'P5 · Mapa y Auditoría'],
+        'plan'   => ['plan_r01.php', 'P6 · Plan R01'],
+        'report' => ['reporte_r01.php', 'P7 · Reporte PDF'],
     ];
     echo '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">';
     echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
@@ -148,7 +151,7 @@ function page_header(string $titulo, string $activo = ''): void
 
 function page_footer(): void
 {
-    echo '</main><footer class="pie">PREVERIX · Día 3 · Base de evidencias y aplicación núcleo · UNDC</footer></body></html>';
+    echo '</main><footer class="pie">PREVERIX · Día 5 · Agentes y Orquestación · UNDC</footer></body></html>';
 }
 
 // Condición SQL para filtrar afirmaciones por estado y vigencia. Agrega parámetros con nombre.

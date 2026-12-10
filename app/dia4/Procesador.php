@@ -122,13 +122,20 @@ final class Procesador
                     }
                 }
         }
+
+        // E-6: la version se calcula como el maximo existente + 1 para el mismo sujeto y atributo
+        // (evita chocar con el indice unico uq_afirmacion_version del Dia 3).
+        $v = $this->pdo->prepare('SELECT COALESCE(MAX(version),0)+1 FROM afirmacion WHERE sujeto_tipo = ? AND sujeto_id = ? AND atributo = ?');
+        $v->execute([$a['sujeto_tipo'], $sujetoId, $a['atributo']]);
+        $version = (int) $v->fetchColumn();
+
         $this->pdo->prepare(
             'INSERT INTO afirmacion (sujeto_tipo, sujeto_id, atributo, valor, texto_literal, fuente_id,
-                                     estado_evidencia, vigencia, idioma, traduccion_es, huella)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+                                     estado_evidencia, vigencia, idioma, traduccion_es, huella, version)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
         )->execute([
             $a['sujeto_tipo'], $sujetoId, $a['atributo'], $a['valor'], $a['texto_literal'], $fuente['id'],
-            $a['estado_evidencia'], $a['vigencia'], $a['idioma'], $a['traduccion_es'], $a['huella'],
+            $a['estado_evidencia'], $a['vigencia'], $a['idioma'], $a['traduccion_es'], $a['huella'], $version,
         ]);
     }
 
